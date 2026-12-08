@@ -47,9 +47,11 @@ jobs:
           WORKFLOW_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
-            echo "pull_request=$INPUT_PR" >> "$GITHUB_OUTPUT"
-            echo "head_sha=$INPUT_SHA" >> "$GITHUB_OUTPUT"
-            echo "should_pull=true" >> "$GITHUB_OUTPUT"
+            {
+              echo "pull_request=$INPUT_PR"
+              echo "head_sha=$INPUT_SHA"
+              echo "should_pull=true"
+            } >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -73,9 +75,11 @@ jobs:
             exit 0
           fi
 
-          echo "pull_request=$PR_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "head_sha=$WORKFLOW_SHA" >> "$GITHUB_OUTPUT"
-          echo "should_pull=true" >> "$GITHUB_OUTPUT"
+          {
+            echo "pull_request=$PR_NUMBER"
+            echo "head_sha=$WORKFLOW_SHA"
+            echo "should_pull=true"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up Homebrew
         if: steps.resolve.outputs.should_pull == 'true'
