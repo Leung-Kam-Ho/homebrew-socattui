@@ -3,8 +3,8 @@ class Socattui < Formula
 
   desc "TUI tool for configuring socat USB relay/bridging"
   homepage "https://github.com/Leung-Kam-Ho/SocatTUI"
-  url "https://github.com/Leung-Kam-Ho/SocatTUI/archive/refs/tags/v0.6.0.tar.gz"
-  sha256 "78d0a1ca4157b10c8840d23786f81fd70513c6ad2b5d1d64e094f39e38a78923"
+  url "https://github.com/Leung-Kam-Ho/SocatTUI/archive/refs/tags/v0.7.0.tar.gz"
+  sha256 "122b83f0f7125aa44d5d691ac99ffd4fbbb8bb3887f43c8f91c6b1eb3088bf01"
 
   bottle do
     root_url "https://github.com/Leung-Kam-Ho/homebrew-socattui/releases/download/socattui-0.6.0"
