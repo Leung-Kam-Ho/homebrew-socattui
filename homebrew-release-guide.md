@@ -23,32 +23,24 @@ A "Tap" is just a dedicated GitHub repository that holds Homebrew instructions (
 
 ---
 
-### Phase 3: The Routine Release Workflow (How to update it)
-Follow this workflow every time you release a new version (e.g., `v0.3.0`).
+### Phase 3: Automated Release Workflow (Zero-Touch)
+Releases are automated end-to-end across `SocatTUI` and `homebrew-socattui`:
 
-#### Step 1: Release the Code
-1. Update the version to `0.3.0` in your main code repository.
-2. Run `git tag v0.3.0` and `git push origin v0.3.0`.
-3. Get the SHA256 of the new `.tar.gz` release: 
-   `curl -sL https://github.com/Leung-Kam-Ho/SocatTUI/archive/refs/tags/v0.3.0.tar.gz | shasum -a 256`
+#### One-Time Setup (in `Leung-Kam-Ho/SocatTUI`)
+1. Enable **Settings → Actions → General → Workflow permissions → "Allow GitHub Actions to create and approve pull requests"**.
+2. Create a **Fine-Grained PAT** scoped to `Leung-Kam-Ho/homebrew-socattui` with **Contents (Read & Write)** and **Pull requests (Read & Write)**.
+3. Add it to `Leung-Kam-Ho/SocatTUI` under **Settings → Secrets and variables → Actions** as `HOMEBREW_TAP_TOKEN`.
 
-#### Step 2: Update the Formula
-1. In your `homebrew-something` tap repo, create a **new branch** (e.g., `git checkout -b update-v0.3.0`).
-2. Update the `url` and `sha256` lines in `Formula/<toolname>.rb` to match the new release.
-3. Commit and push the branch.
+#### Every Release
+1. Commit changes to `SocatTUI` using [Conventional Commits](https://www.conventionalcommits.org/) (`fix: ...` for patch, `feat: ...` for minor).
+2. `release-please` automatically opens and maintains a Release PR that bumps `pyproject.toml` and updates `CHANGELOG.md`.
+3. **Merge the Release PR.** Everything after that runs automatically:
+   - `release-please` creates the `vX.Y.Z` tag and GitHub Release.
+   - `bump-homebrew` computes the new tarball SHA256 and opens a PR in `homebrew-socattui`.
+   - `brew test-bot` builds macOS and Linux bottles on that PR.
+   - `brew pr-pull` triggers automatically once `brew test-bot` succeeds, uploads the bottles to GitHub Releases, updates the `bottle do` block in `Formula/socattui.rb`, and merges the PR to `main`.
 
-#### Step 3: Trigger the Bottle Build (The Magic Step)
-1. Open a **Pull Request** from that branch on GitHub.
-2. **Wait for the Tests:** GitHub Actions will automatically trigger `brew test-bot`. This boots up Mac and Linux servers, downloads your source code, and builds the app from scratch. It then zips the compiled output into a "bottle" (`.tar.gz`) and attaches it to the Pull Request.
-3. **DO NOT click the green "Merge" button on the Pull Request.**
-4. **Run PR-Pull:** Go to your GitHub repository's **"Actions"** tab. Click **"brew pr-pull"** on the left, then click the **"Run workflow"** button on the right. Type in your Pull Request number.
-
-#### What `brew pr-pull` does automatically:
-When you run that workflow, GitHub performs these actions autonomously:
-1. It downloads the freshly built bottles from your Pull Request.
-2. It uploads them to your GitHub Packages registry (so users can download them).
-3. It rewrites your `Formula/<toolname>.rb` file to inject a `bottle do ... end` block containing the download links and security hashes for the bottles.
-4. It merges the Pull Request into `main` for you.
+> **Note:** If you add or upgrade Python dependencies in `pyproject.toml`, remember to refresh the `resource` blocks in `Formula/socattui.rb` (using `homebrew-pypi-poet`) before merging. You can still trigger `brew pr-pull` manually via **Actions → brew pr-pull → Run workflow** if needed.
 
 ---
 
